@@ -1,220 +1,220 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useReducedMotion } from "framer-motion";
-import LetterReveal from "@/components/ui/letter-reveal";
+import { useEffect, useRef, useState } from "react";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
-gsap.registerPlugin(ScrollTrigger);
-
-const clamp = (value) => Math.min(98, Math.max(2, value));
+const VIDEO_SRC = "/videos/vidio/1017.mp4";
 
 export default function WipeInspector() {
   const sectionRef = useRef(null);
-  const stageRef = useRef(null);
-  const draggingRef = useRef(false);
+  const stageRef   = useRef(null);
+  const gradeRef   = useRef(null);
+  const logRef     = useRef(null);
   const [position, setPosition] = useState(50);
-  const [dragging, setDragging] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const reduce = useReducedMotion();
 
-  const updateFromClientX = useCallback((clientX) => {
+  /* video sync */
+  useEffect(() => {
+    const grade = gradeRef.current;
+    const log   = logRef.current;
     const stage = stageRef.current;
-    if (!stage) return;
-    const rect = stage.getBoundingClientRect();
-    if (rect.width === 0) return;
-    setPosition(clamp(((clientX - rect.left) / rect.width) * 100));
+    if (!grade || !log || !stage) return;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false;
+
+    const showStill = () => {
+      [grade, log].forEach((v) => {
+        v.pause();
+        if (v.readyState >= 1 && v.currentTime === 0) v.currentTime = 0.001;
+      });
+    };
+
+    const sync = () => {
+      if (
+        !reduced.matches &&
+        log.readyState >= 2 &&
+        !log.seeking &&
+        Math.abs(log.currentTime - grade.currentTime) > 0.12
+      ) {
+        log.currentTime = grade.currentTime;
+      }
+    };
+
+    const play = () => {
+      if (reduced.matches) { showStill(); return; }
+      [grade, log].forEach((v) => { const p = v.play(); if (p) p.catch(() => {}); });
+    };
+
+    const pause = () => { grade.pause(); log.pause(); };
+
+    const obs = new IntersectionObserver(
+      ([e]) => { visible = e.isIntersecting; visible ? play() : pause(); },
+      { threshold: 0.25 }
+    );
+
+    const onMotion = () => { if (reduced.matches) showStill(); else if (visible) play(); };
+
+    obs.observe(stage);
+    grade.addEventListener("timeupdate", sync);
+    grade.addEventListener("seeked", sync);
+    grade.addEventListener("loadedmetadata", () => { sync(); if (reduced.matches) showStill(); });
+    reduced.addEventListener("change", onMotion);
+
+    if (reduced.matches && grade.readyState >= 1) showStill();
+
+    return () => {
+      obs.disconnect();
+      grade.removeEventListener("timeupdate", sync);
+      grade.removeEventListener("seeked", sync);
+      reduced.removeEventListener("change", onMotion);
+      pause();
+    };
   }, []);
 
-  useEffect(() => {
-    if (reduce || !stageRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        stageRef.current,
-        { opacity: 0, y: 26 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.85,
-          ease: "power3.out",
-          scrollTrigger: { trigger: stageRef.current, start: "top 86%" },
+  /* scroll reveal */
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        /* header */
+        gsap.fromTo(
+          "[data-compare-head]",
+          { opacity: 0, y: 32 },
+          {
+            opacity: 1, y: 0,
+            duration: 0.9, ease: "power3.out", stagger: 0.08,
+            scrollTrigger: { trigger: sectionRef.current, start: "top 82%" },
+          }
+        );
+
+        /* stage reveal */
+        if (stageRef.current) {
+          gsap.fromTo(
+            stageRef.current,
+            { opacity: 0, y: 28 },
+            {
+              opacity: 1, y: 0,
+              duration: 0.9, ease: "power3.out",
+              scrollTrigger: { trigger: stageRef.current, start: "top 85%" },
+            }
+          );
         }
-      );
-    }, sectionRef);
-    return () => ctx.revert();
-  }, [reduce]);
+      });
 
-  useEffect(() => {
-    const onPointerMove = (event) => {
-      if (draggingRef.current) updateFromClientX(event.clientX);
-    };
-    const stop = () => {
-      if (!draggingRef.current) return;
-      draggingRef.current = false;
-      setDragging(false);
-    };
-    window.addEventListener("pointermove", onPointerMove);
-    window.addEventListener("pointerup", stop);
-    window.addEventListener("pointercancel", stop);
-    return () => {
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerup", stop);
-      window.removeEventListener("pointercancel", stop);
-    };
-  }, [updateFromClientX]);
-
-  const handleKeyDown = (event) => {
-    const step = event.shiftKey ? 10 : 2;
-    if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      setPosition((value) => clamp(value - step));
-    } else if (event.key === "ArrowRight") {
-      event.preventDefault();
-      setPosition((value) => clamp(value + step));
-    } else if (event.key === "Home") {
-      event.preventDefault();
-      setPosition(2);
-    } else if (event.key === "End") {
-      event.preventDefault();
-      setPosition(98);
-    }
-  };
+      return () => mm.revert();
+    },
+    { scope: sectionRef }
+  );
 
   return (
     <section
-      id="wipe"
+      id="color"
       ref={sectionRef}
-      className="section-pad relative w-full overflow-hidden border-y border-ash bg-bone"
+      aria-labelledby="compare-title"
+      className="bg-section-light section-pad section-line"
     >
       <div className="shell">
-        <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+        {/* header */}
+        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="eyebrow text-graphite">
-              Color pipeline — split view
+            <p data-compare-head className="eyebrow">
+              Color pipeline
             </p>
-            <LetterReveal
-              as="h2"
-              className="display mt-5"
-              lines={[
-                { text: "Lihat" },
-                { text: "bedanya.", className: "text-graphite" },
-              ]}
-            />
+            <h2
+              data-compare-head
+              id="compare-title"
+              className="display mt-4 max-w-[12ch]"
+            >
+              Lihat bedanya.
+            </h2>
           </div>
-          <p className="body-copy max-w-[380px] md:pb-2 md:text-right">
-            Log mentah di satu sisi, hasil grading ACES di sisi lain. Geser
-            garis untuk membandingkan.
+          <p
+            data-compare-head
+            className="lead max-w-[420px] pb-1 md:text-right"
+          >
+            Log mentah di satu sisi, hasil grading ACES di sisi lain.
+            Geser untuk membandingkan frame demi frame.
           </p>
         </div>
-      </div>
 
-      <div className="shell mt-12">
-        <div
-          ref={stageRef}
-          role="slider"
-          tabIndex={0}
-          aria-label="Perbandingan sebelum dan sesudah color grading"
-          aria-orientation="horizontal"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(position)}
-          aria-valuetext={`${Math.round(position)} persen log, ${
-            100 - Math.round(position)
-          } persen graded`}
-          onPointerDown={(event) => {
-            if (event.pointerType === "mouse" && event.button !== 0) return;
-            event.preventDefault();
-            draggingRef.current = true;
-            setDragging(true);
-            updateFromClientX(event.clientX);
-          }}
-          onKeyDown={handleKeyDown}
-          className={`relative aspect-[4/5] w-full touch-none select-none overflow-hidden bg-navy sm:aspect-[16/10] md:aspect-[21/9] ${
-            dragging ? "cursor-grabbing" : "cursor-ew-resize"
-          }`}
-        >
-          {failed ? (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-charcoal">
-              <span className="text-7xl font-light leading-none text-bone/20">
-                01
-              </span>
-              <span className="eyebrow text-bone/50">Media offline</span>
-            </div>
-          ) : (
-            <>
-              <video
-                src="/videos/vidio/1017.mp4"
-                autoPlay
-                loop
-                muted
-                playsInline
-                onError={() => setFailed(true)}
-                className="absolute inset-0 h-full w-full object-cover"
-              />
-              <div
-                className="absolute inset-0 overflow-hidden"
-                style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
-              >
-                <video
-                  src="/videos/vidio/1017.mp4"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className="absolute inset-0 h-full w-full object-cover grayscale contrast-110"
-                />
-              </div>
-            </>
-          )}
-
-          <span className="tag absolute left-3 top-3 border-0 bg-bone text-ink">
-            Log / Mono
-          </span>
-          <span className="tag tag--accent absolute right-3 top-3">
-            Grade / ACES
-          </span>
-
+        {/* compare stage */}
+        <div className="mt-12 md:mt-16">
           <div
-            className="pointer-events-none absolute inset-y-0 z-10 w-px bg-magenta"
-            style={{ left: `${position}%` }}
+            ref={stageRef}
+            className="compare-stage"
+            style={{ "--p": `${position}%` }}
           >
-            <span className="absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-ink bg-bone text-ink">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                fill="none"
-                aria-hidden="true"
-              >
+            {/* graded — right side (base layer) */}
+            <video
+              ref={gradeRef}
+              src={VIDEO_SRC}
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-label="Cuplikan Nocturne Chronicles — hasil grading ACES"
+            />
+
+            {/* log — left side (clip overlay) */}
+            <div className="compare-before" aria-hidden="true">
+              <video
+                ref={logRef}
+                src={VIDEO_SRC}
+                muted
+                loop
+                playsInline
+                preload="metadata"
+              />
+            </div>
+
+            <span className="compare-line"  aria-hidden="true" />
+            <span className="compare-handle" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                 <path
-                  d="M5 8H1M15 8h-4M5 5l-3 3 3 3M11 5l3 3-3 3"
+                  d="M6 9H2M16 9h-4M6 6 3 9l3 3M12 6l3 3-3 3"
                   stroke="currentColor"
-                  strokeWidth="1.5"
+                  strokeWidth="1.4"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               </svg>
             </span>
+
+            <span className="compare-label compare-label--left">Log / Mono</span>
+            <span className="compare-label compare-label--right">Grade / ACES</span>
+
+            <input
+              className="compare-input"
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value={position}
+              onChange={(e) => setPosition(Number(e.target.value))}
+              aria-label="Geser untuk membandingkan log dan grade"
+              aria-valuetext={`${position}% log, ${100 - position}% grade`}
+            />
           </div>
 
-          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 border-t border-bone/15 bg-navy/85 px-3 py-2.5">
-            <span className="eyebrow text-bone/60">
-              Tarik garis untuk membandingkan
+          {/* caption bar */}
+          <div className="mt-4 flex items-center justify-between gap-4 border-t border-ash/40 pt-4">
+            <span className="eyebrow">
+              Nocturne Chronicles — DaVinci Resolve Studio / ACES 1.3
             </span>
-            <span className="eyebrow tabular-nums text-bone/45">
-              {String(Math.round(position)).padStart(2, "0")} —{" "}
-              {String(100 - Math.round(position)).padStart(2, "0")}
+            <span className="eyebrow tabular-nums">
+              {String(position).padStart(2, "0")} /{" "}
+              {String(100 - position).padStart(2, "0")}
             </span>
           </div>
         </div>
 
-        <div className="mt-4 flex items-center justify-between gap-4">
-          <span className="eyebrow text-graphite">
-            DaVinci Resolve Studio — ACES 1.3
-          </span>
-          <span className="eyebrow text-graphite">Tarik / ← → / Home / End</span>
-        </div>
+        {/* annotation */}
+        <p className="body-copy mt-6 max-w-[640px]">
+          Log mentah → grade ACES: kontras diatur ulang, highlight dijaga,
+          warna kulit dikunci di rentang yang natural. Pipeline dikerjakan
+          di DaVinci Resolve Studio dengan color space ACEScg 2.2.
+        </p>
       </div>
     </section>
   );

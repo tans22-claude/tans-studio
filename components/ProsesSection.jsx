@@ -1,109 +1,116 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useReducedMotion } from "framer-motion";
-import LetterReveal from "@/components/ui/letter-reveal";
+import { useRef } from "react";
+import { gsap, useGSAP } from "@/lib/gsap";
 
-gsap.registerPlugin(ScrollTrigger);
-
-const steps = [
+const STEPS = [
   {
     num: "01",
     title: "Brief & Arah",
-    desc: "Lingkup, referensi, dan mood dikunci sebelum frame pertama disentuh.",
-    accent: "bg-powder",
+    desc: "Lingkup, referensi, mood, dan tenggat dikunci sebelum frame pertama disentuh.",
+    accent: "var(--magenta)",
   },
   {
     num: "02",
     title: "Assembly",
     desc: "Potongan kasar, ritme, dan keseimbangan eksposur dasar.",
-    accent: "bg-mint",
+    accent: "var(--teal)",
   },
   {
     num: "03",
     title: "Refine & Grade",
     desc: "Retouch level piksel dan grading multi-node di ruang ACES.",
-    accent: "bg-candy",
+    accent: "var(--navy)",
   },
   {
     num: "04",
-    title: "Master Deliver",
+    title: "Master & Deliver",
     desc: "ProRes 4444 XQ, TIFF/PNG, dan validasi profil warna akhir.",
-    accent: "bg-signal",
+    accent: "var(--magenta)",
   },
 ];
 
 export default function ProsesSection() {
   const sectionRef = useRef(null);
-  const gridRef = useRef(null);
-  const reduce = useReducedMotion();
+  const gridRef    = useRef(null);
 
-  useEffect(() => {
-    if (reduce) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        gridRef.current?.children ?? [],
-        { opacity: 0, y: 26 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.6,
-          ease: "power3.out",
-          stagger: 0.07,
-          scrollTrigger: { trigger: gridRef.current, start: "top 84%" },
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          "[data-proses-head]",
+          { opacity: 0, y: 32 },
+          {
+            opacity: 1, y: 0,
+            duration: 0.9, ease: "power3.out", stagger: 0.08,
+            scrollTrigger: { trigger: sectionRef.current, start: "top 82%" },
+          }
+        );
+
+        const steps = gsap.utils.toArray("[data-step]", gridRef.current);
+        if (steps.length) {
+          gsap.fromTo(
+            steps,
+            { opacity: 0, y: 28 },
+            {
+              opacity: 1, y: 0,
+              duration: 0.7, ease: "power3.out", stagger: 0.08,
+              scrollTrigger: { trigger: gridRef.current, start: "top 82%" },
+            }
+          );
         }
-      );
-    }, sectionRef);
-    return () => ctx.revert();
-  }, [reduce]);
+      });
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef }
+  );
 
   return (
     <section
       id="proses"
       ref={sectionRef}
-      className="section-pad w-full bg-bone"
+      aria-labelledby="proses-title"
+      className="bg-section-light section-pad section-line"
     >
       <div className="shell">
-        <div className="flex flex-col justify-between gap-8 border-b border-ash pb-10 md:flex-row md:items-end md:pb-12">
+        {/* header */}
+        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="eyebrow text-graphite">Proses — raw to master</p>
-            <LetterReveal
-              as="h2"
-              className="display mt-5"
-              lines={[
-                { text: "Empat" },
-                { text: "langkah.", className: "text-graphite" },
-              ]}
-            />
+            <p data-proses-head className="eyebrow">
+              Proses — raw to master
+            </p>
+            <h2
+              data-proses-head
+              id="proses-title"
+              className="display mt-4 max-w-[14ch]"
+            >
+              Empat langkah.
+            </h2>
           </div>
-          <p className="body-copy max-w-[380px] md:pb-2 md:text-right">
-            Alur kerja yang sama untuk setiap proyek. Terukur, tanpa kejutan di
-            menit terakhir.
+          <p
+            data-proses-head
+            className="lead max-w-[440px] pb-1 md:text-right"
+          >
+            Alur kerja yang sama untuk setiap proyek. Terukur, tanpa kejutan
+            di menit terakhir.
           </p>
         </div>
 
-        <div
-          ref={gridRef}
-          className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4"
-        >
-          {steps.map((step) => (
-            <article
-              key={step.num}
-              className="group flex min-h-[250px] flex-col border-t border-ink pt-5"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <span className="eyebrow text-graphite">{step.num}</span>
-                <span
-                  aria-hidden="true"
-                  className={`h-3 w-3 ${step.accent} transition-transform duration-300 group-hover:scale-125`}
-                />
-              </div>
-              <div className="mt-auto pt-16">
-                <h3 className="heading-sm">{step.title}</h3>
-                <p className="body-copy mt-3">{step.desc}</p>
-              </div>
+        {/* steps */}
+        <div ref={gridRef} className="process-track mt-14 md:mt-20">
+          {STEPS.map((step) => (
+            <article key={step.num} data-step className="process-step">
+              <span
+                className="process-num"
+                style={{ color: step.accent }}
+              >
+                {step.num}
+              </span>
+              <h3>{step.title}</h3>
+              <p className="body-copy">{step.desc}</p>
             </article>
           ))}
         </div>

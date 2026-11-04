@@ -1,163 +1,171 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import Image from "next/image";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useReducedMotion } from "framer-motion";
-import LetterReveal from "@/components/ui/letter-reveal";
+import { gsap, useGSAP } from "@/lib/gsap";
 import { FEATURED_POSTERS } from "@/lib/posters";
 
-gsap.registerPlugin(ScrollTrigger);
-
-const PARALLAX = [-6, -14, -4, -10, -16, -8];
+/* Stats row data */
+const STATS = [
+  { num: "3", label: "Disiplin, satu meja kerja" },
+  { num: "< 24h", label: "Estimasi balasan" },
+  { num: "UTC+7", label: "Remote untuk klien lintas zona" },
+  { num: "2026", label: "Terbuka untuk proyek baru" },
+];
 
 export default function PersonalProjectSection() {
   const sectionRef = useRef(null);
-  const collageRef = useRef(null);
-  const reduce = useReducedMotion();
+  const headRef    = useRef(null);
+  const gridRef    = useRef(null);
+  const statsRef   = useRef(null);
 
-  useEffect(() => {
-    const collage = collageRef.current;
-    if (!collage || reduce) return;
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
 
-    const mm = gsap.matchMedia();
-
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const figures = gsap.utils.toArray("[data-poster-col]", collage);
-
-      figures.forEach((figure) => {
-        const frame = figure.querySelector("[data-poster-frame]");
-        const image = figure.querySelector("[data-poster-image]");
-        if (!frame || !image) return;
-
-        gsap
-          .timeline({
-            scrollTrigger: {
-              trigger: figure,
-              start: "top 88%",
-            },
-          })
-          .fromTo(
-            frame,
-            { clipPath: "inset(0 0 100% 0)" },
-            {
-              clipPath: "inset(0 0 0% 0)",
-              duration: 1.05,
-              ease: "power3.inOut",
-            }
-          )
-          .fromTo(
-            image,
-            { scale: 1.1 },
-            { scale: 1, duration: 1.2, ease: "power3.out" },
-            0
-          );
-      });
-    });
-
-    mm.add(
-      "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
-      () => {
-        const columns = gsap.utils.toArray("[data-poster-col]", collage);
-
-        columns.forEach((column, index) => {
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        /* ── header reveal ── */
+        const headEls = gsap.utils.toArray("[data-work-head]", headRef.current);
+        if (headEls.length) {
           gsap.fromTo(
-            column,
-            { yPercent: 0 },
+            headEls,
+            { opacity: 0, y: 32 },
             {
-              yPercent: PARALLAX[index] ?? -8,
-              ease: "none",
+              opacity: 1,
+              y: 0,
+              duration: 0.9,
+              ease: "power3.out",
+              stagger: 0.08,
               scrollTrigger: {
-                trigger: collage,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 1.2,
-                invalidateOnRefresh: true,
+                trigger: headRef.current,
+                start: "top 82%",
               },
             }
           );
-        });
-      }
-    );
+        }
 
-    return () => mm.revert();
-  }, [reduce]);
+        /* ── poster cards stagger reveal ── */
+        const cards = gsap.utils.toArray("[data-work-card]", gridRef.current);
+        if (cards.length) {
+          gsap.fromTo(
+            cards,
+            { opacity: 0, y: 48 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.85,
+              ease: "power3.out",
+              stagger: {
+                each: 0.1,
+                from: "start",
+              },
+              scrollTrigger: {
+                trigger: gridRef.current,
+                start: "top 80%",
+              },
+            }
+          );
+        }
+
+        /* ── stats counter reveal ── */
+        const statCells = gsap.utils.toArray("[data-stat]", statsRef.current);
+        if (statCells.length) {
+          gsap.fromTo(
+            statCells,
+            { opacity: 0, y: 20 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.7,
+              ease: "power3.out",
+              stagger: 0.07,
+              scrollTrigger: {
+                trigger: statsRef.current,
+                start: "top 88%",
+              },
+            }
+          );
+        }
+      });
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef }
+  );
 
   return (
     <section
-      ref={sectionRef}
       id="karya"
-      aria-labelledby="karya-title"
-      className="section-pad relative overflow-hidden bg-bone"
+      ref={sectionRef}
+      aria-labelledby="work-title"
+      className="bg-section-light section-pad section-line"
     >
-      <div className="shell">
+      {/* ── Section header ── */}
+      <div ref={headRef} className="shell">
         <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="eyebrow text-graphite">Arsip personal / 2024—2026</p>
-            <LetterReveal
-              as="h2"
-              id="karya-title"
-              className="display mt-5"
-              lines={[{ text: "My Personal" }, { text: "Project." }]}
-            />
+            <p data-work-head className="eyebrow">
+              Karya terpilih
+            </p>
+            <h2
+              data-work-head
+              id="work-title"
+              className="display mt-4 max-w-[14ch]"
+            >
+              Arsip 2024–2026.
+            </h2>
           </div>
-          <p className="body-copy max-w-[380px] md:pb-2 md:text-right">
-            Enam poster pilihan dari arsip key art, editorial, dan eksperimen
-            visual. Dikerjakan dengan rasa ingin tahu yang sama seperti proyek
-            film.
+          <p
+            data-work-head
+            className="lead max-w-[440px] pb-1 md:text-right"
+          >
+            Key art, editorial, dan eksperimen visual dari meja kerja TANS Studio.
           </p>
         </div>
       </div>
 
-      <div className="shell mt-14 md:mt-20">
-        <div ref={collageRef} className="poster-collage">
-          {FEATURED_POSTERS.map((poster, index) => (
-            <figure
+      {/* ── Poster grid ── */}
+      <div ref={gridRef} className="shell mt-14 md:mt-20">
+        <div className="work-grid">
+          {FEATURED_POSTERS.map((poster) => (
+            <article
               key={poster.id}
-              data-poster-col
-              className="poster-col"
-              style={{ "--poster-index": index }}
+              data-work-card
+              className="work-card"
+              aria-label={poster.title}
             >
-              <div data-poster-frame className="poster-frame">
-                <div
-                  data-poster-image
-                  className="absolute inset-0 overflow-hidden"
-                >
-                  <Image
-                    src={poster.src}
-                    alt={poster.alt}
-                    fill
-                    sizes="(max-width: 767px) 46vw, 16vw"
-                    className="object-cover"
-                  />
-                </div>
+              <div className="work-card-media">
+                <Image
+                  src={poster.src}
+                  alt={poster.alt || poster.title}
+                  fill
+                  sizes="(max-width:600px) 95vw, (max-width:900px) 48vw, 31vw"
+                  className="object-cover"
+                  loading="lazy"
+                />
               </div>
-              <figcaption className="poster-caption">
-                <span className="text-ink">{poster.title}</span>
-                <span className="text-right text-graphite">
-                  {poster.kicker} / {poster.year}
-                </span>
-              </figcaption>
-            </figure>
+            </article>
           ))}
+        </div>
+
+        {/* CTA */}
+        <div className="mt-12 flex items-center justify-center">
+          <a href="#kontak" className="pill-outline pill gap-2">
+            Diskusikan proyek Anda
+            <span aria-hidden="true">↗</span>
+          </a>
         </div>
       </div>
 
-      <div className="shell mt-20 md:mt-28">
-        <div className="section-line flex flex-col gap-8 pt-8 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="eyebrow text-graphite">Selanjutnya</p>
-            <LetterReveal
-              as="p"
-              className="heading mt-4"
-              lines={[{ text: "Let’s make" }, { text: "things happen." }]}
-            />
-          </div>
-          <a href="#kontak" className="pill w-fit gap-3 px-6">
-            Mulai proyek
-            <span aria-hidden="true">↗</span>
-          </a>
+      {/* ── Stats row ── */}
+      <div ref={statsRef} className="mt-20 md:mt-28">
+        <div className="stats-row">
+          {STATS.map((s) => (
+            <div key={s.label} data-stat className="stat-cell">
+              <p className="stat-num">{s.num}</p>
+              <p className="stat-label">{s.label}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>

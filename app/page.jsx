@@ -2,7 +2,6 @@ import SmoothScroll from "@/components/SmoothScroll";
 import LoadingGate from "@/components/LoadingGate";
 import { Component as KineticNav } from "@/components/ui/sterling-gate-kinetic-navigation";
 import HeroSection from "@/components/HeroSection";
-import AboutMeSection from "@/components/AboutMeSection";
 import PersonalProjectSection from "@/components/PersonalProjectSection";
 import VideoProjectsSection from "@/components/VideoProjectsSection";
 import WipeInspector from "@/components/WipeInspector";
@@ -29,7 +28,6 @@ export default function Home() {
         <KineticNav />
         <main id="main">
           <HeroSection />
-          <AboutMeSection />
           <PersonalProjectSection />
           <VideoProjectsSection />
           <WipeInspector />

@@ -1,6 +1,6 @@
-"use client"
+﻿"use client"
 
-// Waving Portfolio Landing — a red-on-paper poster landing page. A storm of
+// Waving Portfolio Landing ΓÇö a red-on-paper poster landing page. A storm of
 // condensed capitals streams across the screen, shutters away, and every letter
 // of the headline rolls into place like a slot reel; the giant shared letter
 // lands last and the poster thumps. Then the rules draw, the labels decode, the
@@ -10,7 +10,7 @@
 // Hover a letter and it re-rolls. Hover or click the character and he waves
 // back (his eyes follow the pointer). Click the dice to roll them, click the
 // paper to throw letters, click the signature to replay the whole intro.
-// Everything is drawn in this file — no fonts, images or packages load.
+// Everything is drawn in this file ΓÇö no fonts, images or packages load.
 import * as React from "react"
 
 // #region glyphs

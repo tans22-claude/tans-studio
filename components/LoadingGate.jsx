@@ -1,10 +1,7 @@
 "use client";
 
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ScrollTrigger } from "@/lib/gsap";
 import AmourSunrisePreloader from "@/components/ui/amour-sunrise-preloader";
-
-gsap.registerPlugin(ScrollTrigger);
 
 // Bungkus preloader: setelah gerbang terangkat, dokumen berubah dari kotak
 // 100svh (posisi terkunci saat loading) menjadi tinggi konten penuh, jadi

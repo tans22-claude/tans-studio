@@ -1,138 +1,184 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { ArrowUpRight } from "lucide-react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useReducedMotion } from "framer-motion";
-import LetterReveal from "@/components/ui/letter-reveal";
+import { useRef } from "react";
+import Image from "next/image";
+import { gsap, useGSAP } from "@/lib/gsap";
 
-gsap.registerPlugin(ScrollTrigger);
-
-const services = [
+const SERVICES = [
   {
     num: "01",
-    title: "Foto & Retouching",
-    desc: "Pasca-produksi kecantikan dan editorial. Tekstur kulit tetap hidup, luminansi seimbang, hasil siap cetak.",
-    outputs: ["Frequency separation 16-bit", "Clean plate", "Proof CMYK / D65"],
-    tool: "Affinity Photo 2",
+    category: "Foto & Retouching",
+    accent: "text-magenta",
+    accentVar: "var(--magenta)",
+    title: "Kulit tetap hidup, hasil siap cetak.",
+    desc: "Pasca-produksi kecantikan dan editorial yang menjaga tekstur alami. Warna dan tekstur dipisahkan dengan frequency separation 16-bit, luminansi diseimbangkan, lalu hasilnya diperiksa untuk layar maupun cetak.",
+    outputs: [
+      "Frequency separation 16-bit",
+      "Clean plate & elemen mengganggu",
+      "Proof CMYK dan D65",
+    ],
+    poster: "/desaind/poster4.png",
+    alt: "Karya foto dan retouching TANS Studio",
+    span: "large", // col 7
   },
   {
     num: "02",
-    title: "Video & Color Grading",
-    desc: "Pacing, ritme narasi, dan grading ACES di DaVinci Resolve. Dari assembly sampai master akhir.",
-    outputs: ["Narrative assembly", "Custom LUT & halation", "Multi-format export"],
-    tool: "DaVinci Resolve",
+    category: "Video & Color Grading",
+    accent: "text-teal",
+    accentVar: "var(--teal)",
+    title: "Dari assembly sampai master akhir.",
+    desc: "Pacing, ritme narasi, dan grading ACES di DaVinci Resolve. Warna dan potongan diputuskan bersama supaya emosi cerita terasa utuh.",
+    outputs: [
+      "Narrative assembly & ritme",
+      "Grading multi-node ACES",
+      "Custom LUT & multi-format export",
+    ],
+    poster: "/desaind/poster5.png",
+    alt: "Karya video dan color grading TANS Studio",
+    span: "small",
   },
   {
     num: "03",
-    title: "Key Art & Desain",
-    desc: "Tipografi brand, key art poster, dan tata letak publikasi dengan grid vektor yang presisi.",
-    outputs: ["Sistem tipografi", "Theatrical key art", "Press kit"],
-    tool: "Affinity Designer",
+    category: "Key Art & Desain",
+    accent: "text-navy",
+    accentVar: "var(--navy)",
+    title: "Tipografi dan poster dengan grid presisi.",
+    desc: "Sistem tipografi, key art poster teatrikal, dan tata letak publikasi dengan grid vektor yang rapi.",
+    outputs: [
+      "Sistem tipografi & palet",
+      "Theatrical key art poster",
+      "Press kit & vektor siap cetak",
+    ],
+    poster: "/desaind/poster6.png",
+    alt: "Karya key art dan desain TANS Studio",
+    span: "small",
   },
 ];
 
 export default function LayananSection() {
   const sectionRef = useRef(null);
-  const listRef = useRef(null);
-  const reduce = useReducedMotion();
+  const headRef    = useRef(null);
+  const bentoRef   = useRef(null);
 
-  useEffect(() => {
-    if (reduce) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        listRef.current?.children ?? [],
-        { opacity: 0, y: 28 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.65,
-          ease: "power3.out",
-          stagger: 0.08,
-          scrollTrigger: { trigger: listRef.current, start: "top 82%" },
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        /* header */
+        gsap.fromTo(
+          "[data-svc-head]",
+          { opacity: 0, y: 32 },
+          {
+            opacity: 1, y: 0,
+            duration: 0.9, ease: "power3.out", stagger: 0.08,
+            scrollTrigger: { trigger: headRef.current, start: "top 82%" },
+          }
+        );
+
+        /* bento cells stagger */
+        const cells = gsap.utils.toArray("[data-bento-cell]", bentoRef.current);
+        if (cells.length) {
+          gsap.fromTo(
+            cells,
+            { opacity: 0, y: 40 },
+            {
+              opacity: 1, y: 0,
+              duration: 0.85, ease: "power3.out",
+              stagger: { each: 0.1, from: "start" },
+              scrollTrigger: { trigger: bentoRef.current, start: "top 80%" },
+            }
+          );
         }
-      );
-    }, sectionRef);
-    return () => ctx.revert();
-  }, [reduce]);
+      });
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef }
+  );
 
   return (
     <section
       id="layanan"
       ref={sectionRef}
-      className="section-pad w-full bg-bone"
+      aria-labelledby="layanan-title"
+      className="bg-section-light section-pad section-line"
     >
-      <div className="shell">
-        <div className="flex flex-col justify-between gap-8 border-b border-ash pb-10 md:flex-row md:items-end md:pb-12">
+      {/* header */}
+      <div ref={headRef} className="shell">
+        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="eyebrow text-graphite">Layanan — satu suite</p>
-            <LetterReveal
-              as="h2"
-              className="display mt-5"
-              lines={[
-                { text: "Tiga" },
-                { text: "disiplin.", className: "text-graphite" },
-              ]}
-            />
+            <p data-svc-head className="eyebrow">
+              Layanan — satu suite
+            </p>
+            <h2
+              data-svc-head
+              id="layanan-title"
+              className="display mt-4 max-w-[14ch]"
+            >
+              Tiga disiplin.
+            </h2>
           </div>
-          <p className="body-copy max-w-[380px] md:pb-2 md:text-right">
-            Editing, warna, dan tipografi dikerjakan di satu meja — tanpa
-            estafet antar vendor.
+          <p
+            data-svc-head
+            className="lead max-w-[440px] pb-1 md:text-right"
+          >
+            Editing, warna, dan tipografi dikerjakan di satu meja —
+            tanpa estafet antar vendor, tanpa brief yang hilang di tengah jalan.
           </p>
         </div>
+      </div>
 
-        <div ref={listRef}>
-          {services.map((service) => (
+      {/* bento grid */}
+      <div ref={bentoRef} className="shell mt-12 md:mt-16">
+        <div className="bento-grid">
+          {SERVICES.map((svc) => (
             <article
-              key={service.num}
-              className="group grid gap-5 border-b border-ash py-8 transition-colors duration-300 hover:bg-powder/25 md:grid-cols-12 md:gap-8 md:py-10"
+              key={svc.num}
+              data-bento-cell
+              className="bento-cell"
+              style={{ borderTopColor: svc.accentVar }}
+              aria-label={svc.category}
             >
-              <div className="flex items-start justify-between gap-4 md:col-span-1 md:block">
-                <span className="eyebrow text-graphite">{service.num}</span>
-                <span className="tag md:hidden">{service.tool}</span>
+              {/* faint background image */}
+              <div className="bento-cell-img" aria-hidden="true">
+                <Image
+                  src={svc.poster}
+                  alt=""
+                  fill
+                  sizes="(max-width:1024px) 95vw, 58vw"
+                  className="object-cover"
+                  loading="lazy"
+                />
               </div>
 
-              <div className="md:col-span-4">
-                <h3 className="heading-sm max-w-[300px] text-balance">
-                  {service.title}
-                </h3>
-                <span className="mt-4 hidden md:block">
-                  <span className="tag">{service.tool}</span>
-                </span>
-              </div>
+              <div className="bento-cell-body">
+                {/* top */}
+                <div>
+                  <span className={`category-label ${svc.accent}`}>
+                    {svc.category}
+                  </span>
+                  <h3 className="heading-sm mt-5 max-w-[380px]">
+                    {svc.title}
+                  </h3>
+                  <p className="body-copy mt-4 max-w-[460px]">{svc.desc}</p>
+                </div>
 
-              <div className="md:col-span-4">
-                <p className="body-copy max-w-[440px]">{service.desc}</p>
-              </div>
-
-              <div className="flex flex-col gap-6 md:col-span-3">
-                <ul className="space-y-1.5">
-                  {service.outputs.map((output) => (
-                    <li
-                      key={output}
-                      className="flex items-start gap-2 text-[13px] uppercase leading-relaxed tracking-[0.06em] text-graphite"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="mt-[0.55em] h-1 w-1 shrink-0 bg-magenta"
-                      />
-                      {output}
-                    </li>
+                {/* outputs — pushed to bottom */}
+                <div className="bento-outputs">
+                  {svc.outputs.map((o) => (
+                    <div key={o} className="bento-output-item">
+                      {o}
+                    </div>
                   ))}
-                </ul>
-
-                <a
-                  href="#kontak"
-                  aria-label={`Diskusikan layanan ${service.title}`}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-ash text-ink transition-all duration-200 hover:border-ink hover:bg-ink hover:text-bone md:mt-auto md:self-end"
-                >
-                  <ArrowUpRight
-                    size={14}
-                    aria-hidden="true"
-                    className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  />
-                </a>
+                  <a
+                    href="#kontak"
+                    className="pill pill-outline mt-4 w-fit gap-2"
+                  >
+                    Tanya layanan ini
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
               </div>
             </article>
           ))}

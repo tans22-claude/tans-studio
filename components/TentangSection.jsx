@@ -1,180 +1,245 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useReducedMotion } from "framer-motion";
-import LetterReveal from "@/components/ui/letter-reveal";
+import { useRef, useState } from "react";
+import Image from "next/image";
+import { gsap, useGSAP } from "@/lib/gsap";
 
-gsap.registerPlugin(ScrollTrigger);
-
-const tools = [
+const PILLARS = [
   {
-    name: "DaVinci Resolve Studio",
-    sub: "Color · ACES · Fairlight",
-    version: "19.1",
-  },
-  { name: "Affinity Suite", sub: "Photo · Designer · Publisher", version: "V2" },
-  { name: "CapCut Pro", sub: "Pacing · 4K social", version: "Pro" },
-];
-
-const pillars = [
-  {
-    num: "01",
     title: "Presisi",
     desc: "Pipeline ACES menjaga warna tetap akurat dari monitor ke master.",
   },
   {
-    num: "02",
     title: "Ritme",
     desc: "Potongan, musik, dan emosi narasi diselaraskan sampai terasa utuh.",
   },
   {
-    num: "03",
     title: "Akses",
     desc: "Komunikasi langsung dengan editor dari potongan awal sampai final.",
   },
 ];
 
+const TOOLKIT = [
+  "DaVinci Resolve Studio 19.1",
+  "Affinity Suite V2",
+  "CapCut Pro",
+  "ACEScg 2.2",
+];
+
 export default function TentangSection() {
-  const sectionRef = useRef(null);
-  const introRef = useRef(null);
-  const pillarsRef = useRef(null);
-  const toolkitRef = useRef(null);
-  const reduce = useReducedMotion();
+  const sectionRef  = useRef(null);
+  const portraitRef = useRef(null);
+  const frameRef    = useRef(null);
+  const [photoFailed, setPhotoFailed] = useState(false);
 
-  useEffect(() => {
-    if (reduce) return;
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        introRef.current?.children ?? [],
-        { opacity: 0, y: 22 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.75,
-          ease: "power3.out",
-          stagger: 0.09,
-          scrollTrigger: {
-            trigger: introRef.current,
-            start: "top 86%",
-          },
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        /* text reveals */
+        gsap.fromTo(
+          "[data-about-el]",
+          { opacity: 0, y: 28 },
+          {
+            opacity: 1, y: 0,
+            duration: 0.85, ease: "power3.out", stagger: 0.07,
+            scrollTrigger: { trigger: sectionRef.current, start: "top 80%" },
+          }
+        );
+
+        /* photo clip reveal */
+        if (frameRef.current) {
+          gsap.fromTo(
+            frameRef.current,
+            { clipPath: "inset(100% 0 0 0)" },
+            {
+              clipPath: "inset(0% 0 0 0)",
+              duration: 1.1, ease: "power3.inOut",
+              scrollTrigger: { trigger: frameRef.current, start: "top 84%" },
+            }
+          );
         }
-      );
 
-      gsap.fromTo(
-        pillarsRef.current?.children ?? [],
-        { opacity: 0, y: 24 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.7,
-          ease: "power3.out",
-          stagger: 0.08,
-          scrollTrigger: {
-            trigger: pillarsRef.current,
-            start: "top 88%",
-          },
+        /* portrait scale */
+        if (portraitRef.current) {
+          gsap.fromTo(
+            portraitRef.current,
+            { scale: 1.12 },
+            {
+              scale: 1,
+              duration: 1.25, ease: "power3.out",
+              scrollTrigger: { trigger: frameRef.current, start: "top 84%" },
+            }
+          );
+
+          /* subtle scroll parallax on portrait */
+          gsap.fromTo(
+            portraitRef.current,
+            { yPercent: -5 },
+            {
+              yPercent: 5,
+              ease: "none",
+              scrollTrigger: {
+                trigger: sectionRef.current,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 1.2,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
         }
-      );
 
-      gsap.fromTo(
-        toolkitRef.current,
-        { opacity: 0, y: 22 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: toolkitRef.current,
-            start: "top 88%",
-          },
+        /* values */
+        gsap.fromTo(
+          "[data-value]",
+          { opacity: 0, y: 24 },
+          {
+            opacity: 1, y: 0,
+            duration: 0.7, ease: "power3.out", stagger: 0.08,
+            scrollTrigger: { trigger: "[data-values-wrap]", start: "top 86%" },
+          }
+        );
+
+        /* toolkit */
+        const tk = sectionRef.current?.querySelector("[data-toolkit]");
+        if (tk) {
+          gsap.fromTo(
+            tk,
+            { opacity: 0, y: 20 },
+            {
+              opacity: 1, y: 0,
+              duration: 0.75, ease: "power3.out",
+              scrollTrigger: { trigger: tk, start: "top 88%" },
+            }
+          );
         }
-      );
-    }, sectionRef);
+      });
 
-    return () => ctx.revert();
-  }, [reduce]);
+      return () => mm.revert();
+    },
+    { scope: sectionRef }
+  );
 
   return (
     <section
       id="tentang"
       ref={sectionRef}
-      className="section-pad w-full border-t border-ash bg-bone"
+      aria-labelledby="studio-title"
+      className="bg-section-light section-pad section-line"
     >
       <div className="shell">
-        <p className="eyebrow text-graphite">Tentang studio</p>
+        {/* ── two-col: copy + portrait ── */}
+        <div className="grid gap-16 md:grid-cols-12 md:items-center md:gap-12">
+          {/* copy */}
+          <div className="md:col-span-6">
+            <p data-about-el className="eyebrow">Tentang studio</p>
 
-        <div className="mt-5 grid gap-10 border-b border-ash pb-12 lg:grid-cols-12 lg:gap-8">
-          <LetterReveal
-            as="h2"
-            className="display lg:col-span-7"
-            lines={[
-              { text: "Tanpa" },
-              { text: "birokrasi.", className: "text-graphite" },
-            ]}
-          />
+            <h2
+              data-about-el
+              id="studio-title"
+              className="display mt-4 max-w-[12ch]"
+            >
+              Warna sebagai bahasa.
+            </h2>
 
-          <div ref={introRef} className="lg:col-span-5 lg:pt-2">
-            <p className="body-copy max-w-[440px]">
-              Studio kecil dengan pipeline lengkap. Tidak ada account manager,
-              tidak ada estafet brief; keputusan visual diambil bersama orang
-              yang mengerjakan frame.
+            <p data-about-el className="lead mt-8 max-w-[520px]">
+              TANS Studio adalah praktik pasca-produksi independen di Yogyakarta.
+              Tidak ada account manager, tidak ada brief yang berpindah tangan.
             </p>
-            <p className="body-copy mt-4 max-w-[440px]">
-              Berbasis di UTC+7, berkolaborasi dengan sineas, fotografer, dan
-              brand dari berbagai zona waktu.
+
+            <p data-about-el className="body-copy mt-5 max-w-[520px]">
+              Fokus pada color grading, retouching, dan key art. Dari materi
+              mentah sampai master akhir, warna dan tekstur dijaga tetap
+              konsisten di setiap layar. Studio ini bekerja dengan sineas,
+              fotografer, dan brand dari berbagai zona waktu.
             </p>
+
+            {/* facts */}
+            <dl data-about-el className="about-facts">
+              {[
+                ["Based in", "Yogyakarta, ID"],
+                ["Focus", "Color / Retouch / Key art"],
+                ["Availability", "Terbuka untuk proyek 2026"],
+              ].map(([dt, dd]) => (
+                <div key={dt}>
+                  <dt className="eyebrow">{dt}</dt>
+                  <dd>{dd}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
+
+          {/* portrait */}
+          <figure className="relative w-full md:col-span-6">
+            <div
+              ref={frameRef}
+              className="relative aspect-[4/5] w-full overflow-hidden"
+              style={{ background: "var(--powder)" }}
+            >
+              {!photoFailed ? (
+                <div
+                  ref={portraitRef}
+                  className="absolute inset-x-0"
+                  style={{ top: "-8%", bottom: "-8%" }}
+                >
+                  <Image
+                    src="/bg/profile.png"
+                    alt="Di balik meja TANS Studio"
+                    fill
+                    sizes="(max-width:1024px) 92vw, 45vw"
+                    className="object-cover"
+                    style={{ objectPosition: "center 30%" }}
+                    onError={() => setPhotoFailed(true)}
+                  />
+                </div>
+              ) : (
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span
+                    className="text-7xl font-light leading-none"
+                    style={{ color: "rgba(0,0,0,0.15)" }}
+                  >
+                    TS
+                  </span>
+                </div>
+              )}
+            </div>
+            <figcaption className="mt-3 flex items-center justify-between gap-4 border-t pt-3" style={{ borderColor: "rgba(0,0,0,0.1)" }}>
+              <span className="eyebrow">Di balik meja / 2026</span>
+              <span className="flex gap-1.5" aria-hidden="true">
+                {["var(--powder)", "var(--mint)", "var(--candy)", "var(--signal)"].map((c) => (
+                  <span key={c} style={{ width: 10, height: 10, background: c, display: "block" }} />
+                ))}
+              </span>
+            </figcaption>
+          </figure>
         </div>
 
-        <div ref={pillarsRef} className="mt-10 grid gap-8 sm:grid-cols-3">
-          {pillars.map((pillar) => (
-            <div key={pillar.num} className="border-t border-ink pt-4">
-              <span className="eyebrow text-graphite">{pillar.num}</span>
-              <h3 className="heading-sm mt-8">{pillar.title}</h3>
-              <p className="body-copy mt-3">{pillar.desc}</p>
+        {/* ── values ── */}
+        <div data-values-wrap className="studio-values">
+          {PILLARS.map((p) => (
+            <div key={p.title} data-value className="studio-value">
+              <h3>{p.title}</h3>
+              <p className="body-copy">{p.desc}</p>
             </div>
           ))}
         </div>
 
-        <div
-          ref={toolkitRef}
-          className="mt-14 grid border border-ink bg-powder md:grid-cols-[0.7fr_1.3fr]"
-        >
-          <div className="border-b border-ink p-6 md:border-b-0 md:border-r md:p-8">
-            <p className="eyebrow text-ink/60">Toolkit</p>
-            <p className="heading-sm mt-4 max-w-[300px]">
-              Monitor 10-bit. D65. 1000 nits.
-            </p>
-            <p className="mt-4 max-w-[320px] text-[15px] leading-relaxed text-ink/70">
-              Ruang kerja yang dikalibrasi untuk keputusan warna yang bisa
-              dipertanggungjawabkan.
-            </p>
-          </div>
-
-          <ul className="divide-y divide-ink/20">
-            {tools.map((tool) => (
-              <li
-                key={tool.name}
-                className="flex items-center justify-between gap-4 px-6 py-4 md:px-8"
-              >
-                <div className="min-w-0">
-                  <div className="truncate text-[15px] font-medium">
-                    {tool.name}
-                  </div>
-                  <div className="mt-1 text-[12px] text-ink/60">
-                    {tool.sub}
-                  </div>
-                </div>
-                <span className="tag shrink-0 border-ink/30">
-                  {tool.version}
-                </span>
-              </li>
+        {/* ── toolkit ── */}
+        <div data-toolkit className="mt-16 md:mt-20">
+          <p className="eyebrow">Toolkit</p>
+          <div
+            className="toolkit"
+            role="list"
+            aria-label="Toolkit studio"
+          >
+            {TOOLKIT.map((t) => (
+              <span key={t} role="listitem" className="tool-pill">
+                {t}
+              </span>
             ))}
-          </ul>
+          </div>
         </div>
       </div>
     </section>
