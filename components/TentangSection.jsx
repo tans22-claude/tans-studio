@@ -145,7 +145,7 @@ export default function TentangSection() {
             </h2>
 
             <p data-about-el className="lead mt-8 max-w-[520px]">
-              TANS Studio adalah praktik pasca-produksi independen di Yogyakarta.
+              TANS Studio adalah praktik pasca-produksi independen di Aceh.
               Tidak ada account manager, tidak ada brief yang berpindah tangan.
             </p>
 
@@ -159,7 +159,7 @@ export default function TentangSection() {
             {/* facts */}
             <dl data-about-el className="about-facts">
               {[
-                ["Based in", "Yogyakarta, ID"],
+                ["Based in", "Aceh, ID"],
                 ["Focus", "Color / Retouch / Key art"],
                 ["Availability", "Terbuka untuk proyek 2026"],
               ].map(([dt, dd]) => (

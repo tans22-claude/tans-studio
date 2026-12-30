@@ -9,7 +9,7 @@ const EMAIL = "sultan242600@gmail.com";
 const CHANNELS = [
   { label: "Email",     value: EMAIL,            href: `mailto:${EMAIL}` },
   { label: "Instagram", value: "@tans.studio",   href: "https://instagram.com/tans.studio" },
-  { label: "Lokasi",    value: "Yogyakarta, ID / Remote UTC+7" },
+  { label: "Lokasi",    value: "Aceh, ID / Remote UTC+7" },
 ];
 
 export default function KontakSection() {

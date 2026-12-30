@@ -185,7 +185,7 @@ export function Component() {
               <div>
                 <p className="eyebrow mb-2">Studio</p>
                 <p className="text-[14px] leading-relaxed text-graphite">
-                  Yogyakarta, ID<br />Remote · UTC+7
+                  Aceh, ID<br />Remote · UTC+7
                 </p>
               </div>
               <div>

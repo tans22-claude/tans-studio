@@ -71,7 +71,7 @@ export default function Footer() {
             <p className="eyebrow mb-4">Studio</p>
             <p className="body-copy max-w-[340px]">
               Praktik pasca-produksi independen untuk color grading,
-              retouching, dan key art film. Berbasis Yogyakarta, bekerja
+              retouching, dan key art film. Berbasis Aceh, bekerja
               remote untuk klien lintas zona waktu.
             </p>
           </div>
@@ -123,7 +123,7 @@ export default function Footer() {
                 className="text-[13px]"
                 style={{ color: "rgba(0,0,0,0.35)" }}
               >
-                Yogyakarta, ID · Remote UTC+7
+                Aceh, ID · Remote UTC+7
               </li>
             </ul>
           </div>

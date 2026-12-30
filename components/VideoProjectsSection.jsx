@@ -175,7 +175,7 @@ export default function VideoProjectsSection() {
           />
           <div className="showreel-caption">
             <span className="eyebrow">TANS Studio — 2026</span>
-            <span className="eyebrow">Yogyakarta, ID</span>
+            <span className="eyebrow">Aceh, ID</span>
           </div>
         </div>
       </div>
