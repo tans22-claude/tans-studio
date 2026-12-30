@@ -165,7 +165,7 @@ export default function VideoProjectsSection() {
       <div ref={reelRef} className="mt-10 md:mt-14 shell">
         <div className="showreel-wrap">
           <video
-            src="/videos/hero.mp4"
+            src="/videos/vidio/hero.mp4"
             muted
             autoPlay
             loop
