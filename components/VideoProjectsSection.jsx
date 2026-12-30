@@ -165,7 +165,7 @@ export default function VideoProjectsSection() {
       <div ref={reelRef} className="mt-10 md:mt-14 shell">
         <div className="showreel-wrap">
           <video
-            src="/videos/vidio/hero.mp4"
+            src="/videos/hero.mp4"
             muted
             autoPlay
             loop
@@ -182,7 +182,7 @@ export default function VideoProjectsSection() {
 
       {/* ── video cards ── */}
       <div ref={cardsRef} className="shell mt-16 md:mt-24">
-        <div className="grid gap-12 md:grid-cols-2 md:gap-8">
+        <div className="grid gap-12 md:grid-cols-2 md:gap-8 lg:gap-10">
           {VIDEO_PROJECTS.map((project) => (
             <article key={project.id} data-video-card>
               <div className="video-preview">

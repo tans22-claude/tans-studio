@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
-const VIDEO_SRC = "/videos/vidio/1017.mp4";
+const VIDEO_SRC = "/videos/vidio/1231-1.mp4";
 
 export default function WipeInspector() {
   const sectionRef = useRef(null);
